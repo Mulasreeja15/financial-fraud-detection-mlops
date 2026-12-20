@@ -64,3 +64,16 @@ def score(row: Transaction):
             k: float(v) for k, v in zip(b["columns"] + ["base"], values)
         }
     return result
+
+
+@app.get("/{asset}")
+def assets(asset: str):
+    if asset == "browser.json":
+        path = root / "artifacts" / asset
+    elif asset in {"score.js", "controls.js", "capacity.json"}:
+        path = root / asset
+    else:
+        raise HTTPException(404)
+    if not path.is_file():
+        raise HTTPException(404)
+    return FileResponse(path)

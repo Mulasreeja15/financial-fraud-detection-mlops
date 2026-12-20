@@ -1,5 +1,7 @@
 # Financial Fraud Detection & MLOps
 
+[Open the live fraud dashboard](https://sreeja-applied-ml.lustroustrout2049.chatgpt.site/) · Compare three models and move the feature slider to score a synthetic example in your browser.
+
 How many alerts would an analyst investigate to find 61 fraudulent transactions? In the final time window, the selected XGBoost model generated **93 alerts**. Of those, 32 were false alarms. Another 16 frauds went undetected.
 
 ![Model comparison and drift dashboard on held-out transactions](review.jpg)
@@ -46,3 +48,19 @@ POST /score accepts a features object with numeric V1 through V28 and Amount. Ex
     print(requests.post("http://127.0.0.1:8000/score", json={"features": features}, timeout=15).json())
 
 The response includes a review flag and, for XGBoost, TreeSHAP contributions in log-odds including the base term. The anonymized inputs cannot explain a customer's behavior. Only load a trusted artifact trained locally. Restart the service after retraining. This prototype does not authorize or block transactions.
+
+## What does a tighter queue cost?
+
+At a validation false-positive budget of 0.01%, the model caught 52 frauds and produced three false alerts on the test window. Increasing the budget to 0.1% found nine more frauds and generated 29 additional false alerts. Explore all [seven operating points](capacity.json) with the first slider. The synthetic example uses the original fixed threshold.
+
+## Verify a run
+
+Use the same tracking URI for training and audit. Node.js 18+ runs the JavaScript parity check. The public site runs the exported trees in the browser. FastAPI and MLflow run locally.
+
+    python -m fraud.train creditcard.csv --mlflow
+    python -m fraud.audit
+    python -m fraud.capacity creditcard.csv
+    python -m fraud.export_browser
+    python -m fraud.check_browser creditcard.csv
+
+The [MLflow audit](tracking.json) checked ten metrics per model, the dataset fingerprint, threshold and downloaded benchmark for three completed runs. The [browser comparison](parity.json) found zero decision differences in 1,000 sampled test rows with maximum absolute score difference below 0.00000006.

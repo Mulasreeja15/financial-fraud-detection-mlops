@@ -1,0 +1,20 @@
+{
+  "mlflow": "2.22.2",
+  "verified": {
+    "lightgbm": {
+      "metrics_checked": 10,
+      "status": "FINISHED",
+      "matching_report": true
+    },
+    "xgboost": {
+      "metrics_checked": 10,
+      "status": "FINISHED",
+      "matching_report": true
+    },
+    "logistic": {
+      "metrics_checked": 10,
+      "status": "FINISHED",
+      "matching_report": true
+    }
+  }
+}
