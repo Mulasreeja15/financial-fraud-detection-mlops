@@ -78,3 +78,22 @@ Build the API from the repo root and mount trusted local artifacts read-only.
 
     docker build -t fraud-review .
     docker run --rm -p 127.0.0.1:8000:8000 -v "${PWD}/artifacts:/app/artifacts:ro" fraud-review
+
+## Replaying the decision path
+
+Start a local Kafka broker on 127.0.0.1 port 9092. Create risk-input, risk-results and risk-invalid or enable local topic creation. Train the local model first. Run the bridge in one terminal, then pipe newline-delimited /score requests into the Kafka console producer in another.
+
+    pip install kafka-python==3.0.13
+    python -m fraud.queue
+    kafka-console-producer.sh --bootstrap-server 127.0.0.1:9092 --topic risk-input < events.jsonl
+
+The bridge waits for acknowledgement before committing the input offset. Consumers should deduplicate on the topic, partition and offset key because retries can repeat a result. A local Kafka 3.9.1 check sent a synthetic 125-unit transaction and an empty object. The first produced a score of 0.00010312 and the second produced a redacted validation error. The broker is for local development.
+
+## Rebuild a candidate
+
+    python -m fraud.retrain creditcard.csv
+    python -m fraud.explain
+
+The first command runs in a fresh candidate folder. It validates the dataset checksum, trains all three models, evaluates budgets, exports XGBoost and checks JavaScript parity. A different winning model stops export. The candidate must match or beat the reference validation average precision before manual review. Replaying the same dataset matched 0.74946. This tests reproducibility. Fresh labeled data would require a new reviewed checksum and evaluation split.
+
+The candidate workflow also runs on changes to training, data, evaluation or retraining code. Only reports are uploaded. Promotion stays manual. The second command uses the current local model to regenerate the 51 synthetic TreeSHAP examples for the dashboard. Each row must reconstruct the model probability within 0.00001. These contributions describe anonymized features in log odds.

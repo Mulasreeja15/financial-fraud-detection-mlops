@@ -70,7 +70,7 @@ def score(row: Transaction):
 def assets(asset: str):
     if asset == "browser.json":
         path = root / "artifacts" / asset
-    elif asset in {"score.js", "controls.js", "capacity.json"}:
+    elif asset in {"score.js", "controls.js", "capacity.json", "contributions.json"}:
         path = root / asset
     else:
         raise HTTPException(404)

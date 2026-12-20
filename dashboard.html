@@ -6,9 +6,12 @@ body{background:#101722;color:#e3ecf7;font:16px/1.5 system-ui;margin:5vh auto;pa
 <h1>Which alerts reach an analyst?</h1><p id=summary></p><nav></nav><section></section><output></output>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:24px">
 <div><h2>Plan the XGBoost review queue</h2><p>Explore seven validation budgets on the same held-out window. The comparison above stays fixed.</p>
-<label>False positive budget · <span id=limit></span><input id=budget type=range min=0 max=6 value=3 style="display:block;width:95%;accent-color:#82e9d3"></label><output id=impact></output></div>
+<label>False positive budget · <span id=limit></span><input id=budget type=range min=0 max=6 value=3 style="display:block;width:95%;accent-color:#82e9d3"></label><output id=impact></output>
+ <p><label>Cost per review ($) <input id=cost type=number min=0 max=1000000 value=5 style="width:6em"></label>
+ <label>Cost per miss ($) <input id=loss type=number min=0 max=1000000 value=250 style="width:6em"></label></p>
+ <output id=estimate></output><small>Illustrative costs for this test window</small></div>
 <div><h2>Run XGBoost in your browser</h2><p>Synthetic input · Amount 125. The slider raises V4 and lowers V10, V12, V14 and V17. Other components stay at zero.</p>
-<label>Feature offset · <span id=level></span><input style="display:block;width:95%;accent-color:#82e9d3" type=range min=0 max=5 step=0.1 id=stress value=2></label><output id=prediction></output></div></div>
+<label>Feature offset · <span id=level></span><input style="display:block;width:95%;accent-color:#82e9d3" type=range min=0 max=5 step=0.1 id=stress value=2></label><output id=prediction></output><p>Largest TreeSHAP effects · log odds</p><div id=effects></div><small>Precomputed for each synthetic input. Positive values increase the score.</small></div></div>
 <h2>Average precision on future transactions</h2><div id=bars></div>
 <h2>Largest input shifts</h2><small>Population stability index from training to test. A shift alone does not establish a drop in accuracy.</small><div id=psi></div>
 <p>Validation budget · 1 false alert per 1,000 legitimate transactions. The test period is evaluated at the frozen threshold.</p><a href="/docs">Try the scoring API</a>
