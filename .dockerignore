@@ -1,0 +1,9 @@
+*
+!requirements.txt
+!fraud/
+!fraud/*.py
+!dashboard.html
+!controls.js
+!score.js
+!capacity.json
+!benchmark.json

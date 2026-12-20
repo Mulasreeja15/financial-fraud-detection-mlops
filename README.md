@@ -64,3 +64,17 @@ Use the same tracking URI for training and audit. Node.js 18+ runs the JavaScrip
     python -m fraud.check_browser creditcard.csv
 
 The [MLflow audit](tracking.json) checked ten metrics per model, the dataset fingerprint, threshold and downloaded benchmark for three completed runs. The [browser comparison](parity.json) found zero decision differences in 1,000 sampled test rows with maximum absolute score difference below 0.00000006.
+
+## Queue economics and stream monitoring
+
+    python -m fraud.operations --review 5 --missed 250
+    python -m fraud.operations --stream --window 10000 < events.jsonl > scores.jsonl 2> windows.log
+
+The cost model charges $5 per review and $250 per missed fraud as illustrative assumptions. Selecting the lowest validation cost across seven budgets gives 93 test reviews and 16 misses, or $4,465 in modeled cost. Actual losses vary. The first tied minimum wins.
+
+After training and regenerating capacity.json, supply one /score request per line. The process scores each transaction immediately. Standard error includes window summaries and any runtime diagnostics. A three-standard-error change from the validation alert rate prompts investigation. This heuristic can flag changes in traffic mix. Sparse counts, repeated tests and correlated events can make it unreliable. Incomplete windows are omitted. Confirm performance with delayed labels before replacing a model.
+
+Build the API from the repo root and mount trusted local artifacts read-only.
+
+    docker build -t fraud-review .
+    docker run --rm -p 127.0.0.1:8000:8000 -v "${PWD}/artifacts:/app/artifacts:ro" fraud-review
