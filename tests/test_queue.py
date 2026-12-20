@@ -13,3 +13,10 @@ def test_slider_explanations():
     data = json.loads((Path(__file__).parents[1]/"contributions.json").read_text())
     assert len(data) == 51
     assert all(len(row)==30 and "base" in row for row in data)
+
+
+def test_candidate_gate():
+    from fraud.retrain import eligible
+    assert eligible(0.7494600906404197, 0.7494600941367645)
+    assert not eligible(0.749459, 0.7494600941367645)
+    assert not eligible(float("nan"), 0.75)

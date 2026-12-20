@@ -94,6 +94,6 @@ The bridge waits for acknowledgement before committing the input offset. Consume
     python -m fraud.retrain creditcard.csv
     python -m fraud.explain
 
-The first command runs in a fresh candidate folder. It validates the dataset checksum, trains all three models, evaluates budgets, exports XGBoost and checks JavaScript parity. A different winning model stops export. The candidate must match or beat the reference validation average precision before manual review. Replaying the same dataset matched 0.74946. This tests reproducibility. Fresh labeled data would require a new reviewed checksum and evaluation split.
+The first command runs in a fresh candidate folder. It validates the dataset checksum, trains all three models, evaluates budgets, exports XGBoost and checks JavaScript parity. A different winning model stops export. Candidates more than 1e-8 below the reference validation average precision fail the review gate. The first hosted rerun differed by 3.5e-9. Both unrounded scores are recorded. Replaying the same dataset matched 0.74946. This tests reproducibility. Fresh labeled data would require a new reviewed checksum and evaluation split.
 
 The candidate workflow also runs on changes to training, data, evaluation or retraining code. Only reports are uploaded. Promotion stays manual. The second command uses the current local model to regenerate the 51 synthetic TreeSHAP examples for the dashboard. Each row must reconstruct the model probability within 0.00001. These contributions describe anonymized features in log odds.

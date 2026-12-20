@@ -8,6 +8,13 @@ import sys
 import tempfile
 
 
+AP_TOLERANCE = 1e-8
+
+
+def eligible(candidate, reference):
+    return candidate >= reference - AP_TOLERANCE
+
+
 def run(dataset):
     root = Path(__file__).resolve().parents[1]
     dataset = str(Path(dataset).resolve())
@@ -24,7 +31,8 @@ def run(dataset):
         report = json.loads((folder / "benchmark.json").read_text())
         return report["models"][report["selected"]]["validation_ap"]
     result = dict(candidate_ap=metric(work), reference_ap=metric(root),
-                  eligible_for_review=metric(work)>=metric(root))
+                  absolute_tolerance=AP_TOLERANCE,
+                  eligible_for_review=eligible(metric(work),metric(root)))
     (work / "gate.json").write_text(json.dumps(result, indent=2))
     print(work, result)
     if not result["eligible_for_review"]:
