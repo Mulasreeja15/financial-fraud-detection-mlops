@@ -1,8 +1,13 @@
-# Financial Fraud Detection & MLOps
+# Fraud detection · How many alerts can an analyst review?
 
-[Open the live fraud dashboard](https://sreeja-applied-ml.lustroustrout2049.chatgpt.site/) · Compare three models and move the feature slider to score a synthetic example in your browser.
+**38 extra reviews caught nine more frauds.** That was the tradeoff between two XGBoost thresholds on the same 60,140 transactions. The model stayed fixed. Only the cutoff changed.
 
-How many alerts would an analyst investigate to find 61 fraudulent transactions? In the final time window, the selected XGBoost model generated **93 alerts**. Of those, 32 were false alarms. Another 16 frauds went undetected.
+| False-positive budget on validation | Reviews | Fraud caught | False alarms | Fraud missed |
+| --- | ---: | ---: | ---: | ---: |
+| 0.01% | 55 | 52 | 3 | 25 |
+| 0.10% | 93 | 61 | 32 | 16 |
+
+[Try the review queue](https://sreeja-applied-ml.lustroustrout2049.chatgpt.site/). Set the cost of a review to $5. The additional reviews cost $190, so the larger queue breaks even at roughly **$21.11 per missed fraud**. Try $15 and then $250 per miss to see which queue costs less. These are illustrative costs.
 
 ![Model comparison and drift dashboard on held-out transactions](review.jpg)
 
@@ -49,9 +54,9 @@ POST /score accepts a features object with numeric V1 through V28 and Amount. Ex
 
 The response includes a review flag and, for XGBoost, TreeSHAP contributions in log-odds including the base term. The anonymized inputs cannot explain a customer's behavior. Only load a trusted artifact trained locally. Restart the service after retraining. This prototype does not authorize or block transactions.
 
-## What does a tighter queue cost?
+## Two controls, two different experiments
 
-At a validation false-positive budget of 0.01%, the model caught 52 frauds and produced three false alerts on the test window. Increasing the budget to 0.1% found nine more frauds and generated 29 additional false alerts. Explore all [seven operating points](capacity.json) with the first slider. The synthetic example uses the original fixed threshold.
+The budget slider replays [seven thresholds](capacity.json) on historical transactions. The feature slider scores one synthetic example at the original threshold. Watch the TreeSHAP bars change as you move it. They show which inputs pushed that score up or down.
 
 ## Verify a run
 
