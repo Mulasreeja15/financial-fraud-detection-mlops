@@ -1,0 +1,38 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Fraud review | Model comparison</title>
+<style>
+body{background:#101722;color:#e3ecf7;font:16px/1.5 system-ui;margin:5vh auto;padding:0 5%;max-width:1050px}header,section{display:flex;gap:24px;justify-content:space-between;flex-wrap:wrap}header{border-bottom:1px solid #394553;padding-bottom:18px;color:#82e9d3}h1{font-size:clamp(28px,5vw,47px);letter-spacing:-1.6px;margin-bottom:4px}p,small{color:#acc0d6}button{font:inherit;background:none;color:inherit;border:1px solid #587085;padding:10px 15px;cursor:pointer;border-radius:5px;margin:0 6px 6px 0}button[aria-pressed=true]{background:#82e9d3;color:#101722}section{margin:22px 0;background:#1a2635;padding:24px}b{display:block;font-size:32px;font-variant-numeric:tabular-nums}article{display:grid;grid-template-columns:120px 1fr 76px;gap:12px;align-items:center;margin:14px 0}i{height:10px;background:#82e9d3}h2{font-size:20px;margin:26px 0 4px}output{display:block}a{color:#82e9d3}
+</style>
+<header>TRANSACTION RISK <span>Historical evaluation</span></header>
+<h1>Which alerts reach an analyst?</h1><p id=summary></p><nav></nav><section></section><output></output>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:24px">
+<div><h2>Plan the XGBoost review queue</h2><p>Explore seven validation budgets on the same held-out window. The comparison above stays fixed.</p>
+<label>False positive budget · <span id=limit></span><input id=budget type=range min=0 max=6 value=3 style="display:block;width:95%;accent-color:#82e9d3"></label><output id=impact></output>
+ <p><label>Cost per review ($) <input id=cost type=number min=0 max=1000000 value=5 style="width:6em"></label>
+ <label>Cost per miss ($) <input id=loss type=number min=0 max=1000000 value=250 style="width:6em"></label></p>
+ <output id=estimate></output><small>Illustrative costs for this test window</small></div>
+<div><h2>Run XGBoost in your browser</h2><p>Synthetic input · Amount 125. The slider raises V4 and lowers V10, V12, V14 and V17. Other components stay at zero.</p>
+<label>Feature offset · <span id=level></span><input style="display:block;width:95%;accent-color:#82e9d3" type=range min=0 max=5 step=0.1 id=stress value=2></label><output id=prediction></output><p>Largest TreeSHAP effects · log odds</p><div id=effects></div><small>Precomputed for each synthetic input. Positive values increase the score.</small></div></div>
+<h2>Average precision on future transactions</h2><div id=bars></div>
+<h2>Largest input shifts</h2><small>Population stability index from training to test. A shift alone does not establish a drop in accuracy.</small><div id=psi></div>
+<p>Validation budget · 1 false alert per 1,000 legitimate transactions. The test period is evaluated at the frozen threshold.</p><p>For the scoring API, run the separate local service as documented in the README.</p>
+<script>
+const el=s=>document.querySelector(s), labels={logistic:'Logistic',lightgbm:'LightGBM',xgboost:'XGBoost'}
+const bar=(k,v,w)=>'<article><span>'+k+'</span><i style="width:'+w+'%"></i>'+v.toFixed(3)+'</article>'
+fetch('/benchmark.json').then(r=>r.json()).then(d=>{
+const t=d.splits[2]
+el('#summary').textContent=t.rows.toLocaleString('en-US')+' held-out transactions · '+t.fraud+' confirmed frauds · '+labels[d.selected]+' selected on validation'
+function show(k){
+ const a=d.models[k],m=a.test
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.value===k))
+ el('section').innerHTML=Object.entries({'Frauds flagged':m.true_positives,'False alerts':m.false_positives,'Missed frauds':m.false_negatives,'Precision':(100*m.precision).toFixed(1)+'%','Recall':(100*m.recall).toFixed(1)+'%'}).map(([n,v])=>'<div>'+n+'<b>'+v+'</b></div>').join('')
+ el('output').textContent='Threshold '+a.threshold.toFixed(4)+' · Test false positive rate '+(m.false_positive_rate*100).toFixed(3)+'%'
+}
+for(const [name,row] of Object.entries(d.models)){
+ const b=document.createElement('button');b.value=name;b.textContent=labels[name];b.onclick=()=>show(name);el('nav').append(b)
+ el('#bars').innerHTML+=bar(labels[name],row.test.average_precision,100*row.test.average_precision)
+}
+const top=Object.entries(d.feature_psi).sort((a,b)=>b[1]-a[1]).slice(0,4)
+el('#psi').innerHTML=top.map(([n,v])=>bar(n,v,100*v/top[0][1])).join('')
+show(d.selected)
+}).catch(()=>el('#summary').textContent='Start the local FastAPI server as described in the README.')
+</script><script src="/score.js"></script><script src="/controls.js"></script></html>
