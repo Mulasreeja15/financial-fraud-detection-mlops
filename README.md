@@ -15,7 +15,7 @@ colorTo: gray
 | 0.01% | 55 | 52 | 3 | 25 |
 | 0.10% | 93 | 61 | 32 | 16 |
 
-[Try the review queue](https://sreeja-applied-ml.lustroustrout2049.chatgpt.site/). Set the cost of a review to $5. The additional reviews cost $190, so the larger queue breaks even at roughly **$21.11 per missed fraud**. Try $15 and then $250 per miss to see which queue costs less. These are illustrative costs.
+[Try the review queue](https://mulasreeja15.github.io/financial-fraud-detection-mlops/dashboard.html). Set the cost of a review to $5. The additional reviews cost $190, so the larger queue breaks even at roughly **$21.11 per missed fraud**. Try $15 and then $250 per miss to see which queue costs less. These are illustrative costs.
 
 ![Model comparison and drift dashboard on held-out transactions](review.jpg)
 
