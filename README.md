@@ -8,7 +8,7 @@ colorTo: gray
 
 # Fraud detection · How many alerts can an analyst review?
 
-**38 extra reviews caught nine more frauds.** That was the tradeoff between two XGBoost thresholds on the same 60,140 transactions. The model stayed fixed. Only the cutoff changed.
+I built this project because I wanted to understand how a fraud model's cutoff affects the people reviewing its alerts. On the same 60,140 transactions, **38 extra reviews caught nine more frauds**. I kept the XGBoost model fixed and changed only the cutoff to see what the trade-off looked like.
 
 | False-positive budget on validation | Reviews | Fraud caught | False alarms | Fraud missed |
 | --- | ---: | ---: | ---: | ---: |
