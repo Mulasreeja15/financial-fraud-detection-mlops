@@ -8,3 +8,9 @@
 !capacity.json
 !benchmark.json
 !contributions.json
+!app.py
+!spaces/
+!spaces/dashboard.html
+!spaces/Dockerfile
+!artifacts/
+!artifacts/browser.json

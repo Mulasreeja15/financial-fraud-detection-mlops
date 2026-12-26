@@ -14,11 +14,11 @@ body{background:#101722;color:#e3ecf7;font:16px/1.5 system-ui;margin:5vh auto;pa
 <label>Feature offset · <span id=level></span><input style="display:block;width:95%;accent-color:#82e9d3" type=range min=0 max=5 step=0.1 id=stress value=2></label><output id=prediction></output><p>Largest TreeSHAP effects · log odds</p><div id=effects></div><small>Precomputed for each synthetic input. Positive values increase the score.</small></div></div>
 <h2>Average precision on future transactions</h2><div id=bars></div>
 <h2>Largest input shifts</h2><small>Population stability index from training to test. A shift alone does not establish a drop in accuracy.</small><div id=psi></div>
-<p>Validation budget · 1 false alert per 1,000 legitimate transactions. The test period is evaluated at the frozen threshold.</p><a href="/docs">Try the scoring API</a>
+<p>Validation budget · 1 false alert per 1,000 legitimate transactions. The test period is evaluated at the frozen threshold.</p><p><strong>Run locally:</strong> To score new transactions with FastAPI, train the model and run <code>python -m uvicorn fraud.api:app --host 127.0.0.1 --port 8000</code>. API docs are at <code>http://127.0.0.1:8000/docs</code> only while your own server is running. The GitHub Pages demo is browser-only.</p>
 <script>
 const el=s=>document.querySelector(s), labels={logistic:'Logistic',lightgbm:'LightGBM',xgboost:'XGBoost'}
 const bar=(k,v,w)=>'<article><span>'+k+'</span><i style="width:'+w+'%"></i>'+v.toFixed(3)+'</article>'
-fetch('/benchmark.json').then(r=>r.json()).then(d=>{
+fetch('./benchmark.json').then(r=>r.json()).then(d=>{
 const t=d.splits[2]
 el('#summary').textContent=t.rows.toLocaleString('en-US')+' held-out transactions · '+t.fraud+' confirmed frauds · '+labels[d.selected]+' selected on validation'
 function show(k){
@@ -34,5 +34,5 @@ for(const [name,row] of Object.entries(d.models)){
 const top=Object.entries(d.feature_psi).sort((a,b)=>b[1]-a[1]).slice(0,4)
 el('#psi').innerHTML=top.map(([n,v])=>bar(n,v,100*v/top[0][1])).join('')
 show(d.selected)
-}).catch(()=>el('#summary').textContent='Start the local FastAPI server as described in the README.')
-</script><script src="/score.js"></script><script src="/controls.js"></script></html>
+}).catch(()=>el('#summary').textContent='Benchmark data unavailable. Serve this dashboard with its JSON files over HTTP.')
+</script><script src="./score.js"></script><script src="./controls.js"></script></html>

@@ -1,13 +1,21 @@
+---
+title: Fraud Detection
+sdk: docker
+app_port: 7860
+colorFrom: purple
+colorTo: gray
+---
+
 # Fraud detection · How many alerts can an analyst review?
 
-**38 extra reviews caught nine more frauds.** That was the tradeoff between two XGBoost thresholds on the same 60,140 transactions. The model stayed fixed. Only the cutoff changed.
+I built this project because I wanted to understand how a fraud model's cutoff affects the people reviewing its alerts. On the same 60,140 transactions, **38 extra reviews caught nine more frauds**. I kept the XGBoost model fixed and changed only the cutoff to see what the trade-off looked like.
 
 | False-positive budget on validation | Reviews | Fraud caught | False alarms | Fraud missed |
 | --- | ---: | ---: | ---: | ---: |
 | 0.01% | 55 | 52 | 3 | 25 |
 | 0.10% | 93 | 61 | 32 | 16 |
 
-[Try the review queue](https://sreeja-applied-ml.lustroustrout2049.chatgpt.site/). Set the cost of a review to $5. The additional reviews cost $190, so the larger queue breaks even at roughly **$21.11 per missed fraud**. Try $15 and then $250 per miss to see which queue costs less. These are illustrative costs.
+[Try the review queue](https://mulasreeja15.github.io/financial-fraud-detection-mlops/dashboard.html). Set the cost of a review to $5. The additional reviews cost $190, so the larger queue breaks even at roughly **$21.11 per missed fraud**. Try $15 and then $250 per miss to see which queue costs less. These are illustrative costs.
 
 ![Model comparison and drift dashboard on held-out transactions](review.jpg)
 
@@ -102,3 +110,12 @@ The bridge waits for acknowledgement before committing the input offset. Consume
 The first command runs in a fresh candidate folder. It validates the dataset checksum, trains all three models, evaluates budgets, exports XGBoost and checks JavaScript parity. A different winning model stops export. Candidates more than 1e-8 below the reference validation average precision fail the review gate. The first hosted rerun differed by 3.5e-9. Both unrounded scores are recorded. Replaying the same dataset matched 0.74946. This tests reproducibility. Fresh labeled data would require a new reviewed checksum and evaluation split.
 
 The candidate workflow also runs on changes to training, data, evaluation or retraining code. Only reports are uploaded. Promotion stays manual. The second command uses the current local model to regenerate the 51 synthetic TreeSHAP examples for the dashboard. Each row must reconstruct the model probability within 0.00001. These contributions describe anonymized features in log odds.
+
+
+## Hugging Face Spaces (prepared, not deployed)
+
+Use a Docker Space, CPU Basic. Copy this branch into the Space repository (not Git metadata). Copy spaces/Dockerfile to Dockerfile at the Space root; existing local Docker workflows remain unchanged. No API keys required. Never upload .env, credentials, private datasets or untrusted artifacts.
+
+Local check: `docker build -f spaces/Dockerfile -t demo-space .` then `docker run --rm -p 7860:7860 demo-space`. Open http://localhost:7860/. Test before updating the portfolio link. Evaluation results are not production measurements.
+
+The dashboard replays committed benchmark and capacity reports without training. Browser scoring requires artifacts/browser.json, absent from Git. Train and export using the existing checksum-verified workflow locally, then upload only the trusted exported browser.json to artifacts/ in the Space. Never upload raw CSV or joblib. No scoring API is hosted by this static server. Verify model comparisons, seven budgets, costs and optional synthetic scoring.
